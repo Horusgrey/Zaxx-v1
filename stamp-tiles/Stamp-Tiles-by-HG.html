@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b14">
+<title>Stamp Tiles by HG</title>
+<style>
+:root{
+  --bg:#070b14;--panel:#0d1320;--tile:#151d2c;--tile2:#1b2435;--line:#1d2739;--line2:#2a374e;
+  --ink:#e9edf5;--muted:#8b97ad;--dim:#5e6b82;--accent:#2f80ff;--accent2:#63a4ff;
+  --c0:#3b82f6;--c1:#e4e6ec;--c2:#e5383b;--c3:#f5c22b;--r:24px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1100px 560px at 72% -12%,#14223f 0,transparent 62%),var(--bg);color:var(--ink);
+  font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.caps{text-transform:uppercase;letter-spacing:.22em}
+.muted{color:var(--muted)}
+
+header.top{max-width:1500px;margin:0 auto;padding:20px 28px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand b{font-size:21px;letter-spacing:.32em;font-weight:700}
+.brand span{font-size:11px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.top-actions{display:flex;gap:8px}
+.ghost{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:#3c4c68}
+
+.wrap{max-width:1500px;margin:0 auto;padding:0 28px 48px;display:grid;gap:22px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008));border:1px solid var(--line);border-radius:var(--r);box-shadow:0 30px 80px rgba(0,0,0,.38)}
+.studio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr)}
+.pane{padding:26px 28px;min-width:0}
+.pane+.pane{border-left:1px solid var(--line)}
+h2.title{margin:0 0 16px;padding-bottom:15px;border-bottom:1px solid var(--line2);font-size:22px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2.title small{font-size:10px;letter-spacing:.2em;color:var(--dim);font-weight:600}
+
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:5px 11px;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--accent);color:#fff;background:rgba(47,128,255,.15)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:14px;max-height:470px;overflow:auto;padding:3px}
+.tile{aspect-ratio:1;border-radius:14px;border:1px solid var(--line2);background:linear-gradient(145deg,var(--tile2),var(--tile));
+  padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;position:relative;min-width:0;transition:transform .15s,border-color .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);border-color:#3a4a67}
+.tile.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 12px 30px rgba(47,128,255,.2)}
+.tile .cat{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding-right:14px}
+.tile .nm{font-size:12.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.tile .src{font-size:10px;color:var(--accent2);letter-spacing:.12em;text-transform:uppercase}
+.tile .used{position:absolute;top:11px;right:11px;display:flex;gap:3px}
+.tile .used i{width:7px;height:7px;border-radius:50%}
+.tile.add{align-items:center;justify-content:center;gap:12px;border-color:#3b5d92;background:linear-gradient(160deg,#1a2b48,#101a2d)}
+.tile.add .plus{font-size:46px;font-weight:200;line-height:.9;color:var(--accent2)}
+.tile.add .lbl{font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
+
+.dots{display:flex;gap:18px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.dot{width:42px;height:42px;border-radius:50%;transition:transform .15s,box-shadow .15s;box-shadow:inset 0 -6px 12px rgba(0,0,0,.25),inset 0 4px 8px rgba(255,255,255,.18)}
+.dot[aria-pressed=true]{transform:scale(1.1);box-shadow:0 0 0 3px var(--bg),0 0 0 5px currentColor,0 0 24px currentColor}
+.dots .hint{font-size:11px;color:var(--muted)}
+
+.inspector{margin-top:22px;border:1px solid var(--line2);border-radius:18px;background:rgba(9,14,24,.6);padding:18px 20px;display:grid;gap:12px}
+.inspector .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.inspector h3{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.inspector .id{font-size:10.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-top:3px}
+.inspector p{margin:0;color:#c3cbda;font-size:13px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.fact b{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.fact span{font-size:12.5px}
+.recipe{font-size:12px;color:var(--muted)}
+.tag{font:11.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#070b13;border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:#bcd3ff;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line2);border-radius:12px;padding:10px 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+.btn:hover{border-color:#40537a}
+.btn.danger{color:#ffb4a8}
+.stamp{border-radius:14px;padding:13px 30px;font-size:14px;letter-spacing:.28em;font-weight:700;text-transform:uppercase;color:#fff;
+  background:linear-gradient(180deg,#3a94ff,#1f6cf0);border:1px solid #63a8ff;box-shadow:0 0 28px rgba(47,128,255,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.stamp:hover{filter:brightness(1.08)}
+.empty{color:var(--dim);font-size:13px}
+
+.seq{display:flex;flex-direction:column;min-height:300px;max-height:520px;overflow:auto}
+.row{display:flex;align-items:center;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.row.sel .t{color:var(--accent2)}
+.sq{width:46px;height:46px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -8px 14px rgba(0,0,0,.25)}
+.row .t{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.row .s{font-size:11px;color:var(--muted)}
+.gen{margin-top:18px;width:100%;border:1px solid #284071;background:linear-gradient(180deg,#152a50,#0f1d39);border-radius:15px;padding:19px;
+  font-size:17px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;display:flex;justify-content:center;align-items:center;gap:16px}
+.gen:hover{border-color:#3d64ad}
+.gen.playing{border-color:var(--accent);box-shadow:0 0 24px rgba(47,128,255,.35)}
+
+.tl{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.rail{border-right:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;background:rgba(255,255,255,.012);border-radius:var(--r) 0 0 0}
+.thumb{width:110px;height:110px;border:1px solid #3a4a66;border-radius:6px;background:repeating-linear-gradient(135deg,#1a2436 0 6px,#121a28 6px 12px);display:flex;align-items:flex-end;padding:8px;font-size:10.5px;line-height:1.2;overflow-wrap:anywhere;position:relative}
+.thumb i{position:absolute;inset:auto 8px 8px auto;width:10px;height:10px;border-radius:50%}
+.railadd{width:62px;height:62px;border:1px solid #3a4a66;font-size:30px;font-weight:200;color:#b6c2d6}
+.railadd:hover{border-color:var(--accent);color:#fff}
+.tlmain{padding:24px 28px 18px;min-width:0}
+.tlhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:15px;border-bottom:1px solid var(--line2)}
+.tlhead h2{margin:0;font-size:22px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.knobs{display:flex;gap:14px;align-items:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.knobs input,.knobs select{width:72px;background:#0a101c;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:13px;letter-spacing:0}
+.scroller{overflow-x:auto;padding-bottom:6px}
+.lanes{position:relative;min-width:640px;user-select:none;-webkit-user-select:none;touch-action:none}
+.ruler,.lane{display:grid;position:relative}
+.ruler{height:30px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);font-size:10px;color:var(--dim)}
+.ruler span{padding:8px 0 0 6px;border-left:1px solid var(--line2)}
+.lane{height:68px;border-bottom:1px solid rgba(255,255,255,.04)}
+.lane .cell{border-left:1px solid var(--line)}
+.lanes.nogrid .cell,.lanes.nogrid .ruler span{border-left-color:transparent}
+.lane.off{opacity:.25}
+.block{position:absolute;top:13px;height:42px;border-radius:2px;cursor:grab;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);display:flex;align-items:center;padding:0 10px;font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap}
+.block span{overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.block.sel{outline:2px solid #fff;outline-offset:2px;z-index:2}
+.block .grip{position:absolute;top:0;right:0;width:12px;height:100%;cursor:ew-resize}
+.block .x{position:absolute;top:-1px;right:14px;font-size:15px;opacity:.75;display:none}
+.block.sel .x{display:block}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 10px #fff;pointer-events:none;display:none;z-index:3}
+.filters{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line2);margin-top:16px;padding-top:18px}
+.filters .lbl{font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;margin-right:8px}
+.flt{display:flex;align-items:center;gap:10px}
+.fdot{width:26px;height:26px;border-radius:50%}
+.fdot[aria-pressed=false]{opacity:.28}
+.flt input{width:112px;background:none;border:0;border-bottom:1px solid #4a5874;padding:3px 2px;font-size:12px;color:var(--ink)}
+.flt input::placeholder{color:var(--dim)}
+.icons{margin-left:auto;display:flex;gap:6px;align-items:center;border-left:1px solid var(--line2);padding-left:22px}
+.icons button{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#9aa7bd}
+.icons button:hover,.icons button[aria-pressed=true]{color:#fff;background:rgba(255,255,255,.06)}
+.out{margin-top:16px;display:none}
+.out.show{display:block}
+.out pre{margin:8px 0 0;white-space:pre-wrap;font:11.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#060a12;border:1px solid var(--line);border-radius:12px;padding:14px;color:#c7d6f2;max-height:260px;overflow:auto}
+
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(860px,94vw);width:100%}
+dialog::backdrop{background:rgba(2,5,12,.72);backdrop-filter:blur(4px)}
+.modal{position:relative;border-radius:34px;border:1px solid #26324a;background:linear-gradient(160deg,#151d2d,#0c1322 70%);padding:40px 34px 30px;display:grid;justify-items:center;gap:22px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.modal .close{position:absolute;top:18px;right:22px;font-size:22px;color:var(--muted)}
+.bigtile{width:min(300px,70vw);aspect-ratio:1.18;border-radius:30px;border:1px solid #2f3b54;background:linear-gradient(160deg,#28324a,#151d2e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;box-shadow:0 20px 50px rgba(0,0,0,.45);padding:20px;text-align:center}
+.bigtile .plus{font-size:96px;line-height:.8;font-weight:300;color:var(--accent)}
+.bigtile .lbl{letter-spacing:.32em;font-size:14px;color:#aeb8c9;text-transform:uppercase}
+.bigtile input{background:none;border:0;border-bottom:1px solid #4a5874;text-align:center;font-size:15px;width:90%;padding:4px}
+.srcs{display:flex;gap:26px}
+.srcbtn{display:grid;justify-items:center;gap:10px}
+.srcbtn .box{width:120px;height:66px;border-radius:18px;border:1px solid #2e3a52;background:#141c2b;display:grid;place-items:center;color:var(--accent);font-size:26px}
+.srcbtn[aria-pressed=true] .box{border-color:var(--accent);box-shadow:0 0 18px rgba(47,128,255,.35)}
+.srcbtn .box.rec{color:#ff4d5e}
+.srcbtn span{font-size:11px;letter-spacing:.24em;color:#aeb8c9}
+.sample{width:min(420px,80vw);background:#0a101c;border:1px solid var(--line2);border-radius:10px;padding:9px;font-size:13px}
+.timer{font-size:22px;letter-spacing:.14em;color:#b7c2d4;display:flex;gap:12px;align-items:center}
+.timer i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.timer.rec i{background:#ff4d5e;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.modal .stamp{justify-self:end;padding:18px 56px;font-size:20px}
+.modal .note{font-size:12px;color:var(--muted);text-align:center;max-width:480px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#16243f;border:1px solid #2f4d85;padding:11px 18px;border-radius:12px;font-size:13px;transition:.25s;z-index:20;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .studio{grid-template-columns:1fr}
+  .pane+.pane{border-left:0;border-top:1px solid var(--line)}
+  .tl{grid-template-columns:1fr}
+  .rail{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;padding:16px}
+  .thumb{width:76px;height:76px}
+  .railadd{width:52px;height:52px}
+}
+@media (max-width:560px){
+  header.top,.wrap{padding-left:14px;padding-right:14px}
+  .pane,.tlmain{padding:20px 16px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .tile{padding:9px}.tile .nm{font-size:11.5px}.tile .src{display:none}
+  .brand span{display:none}
+  .seq{min-height:120px}
+  .srcs{gap:12px}.srcbtn .box{width:88px}
+  .icons{margin-left:0;border-left:0;padding-left:0}
+  .modal{padding:34px 18px 24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>STAMP</b><span>Tiles · by HG</span></div>
+  <div class="top-actions">
+    <button class="ghost" id="exportBtn" type="button">Save project</button>
+    <button class="ghost" id="importBtn" type="button">Open project</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card studio" aria-label="Tiles and sequence">
+    <div class="pane">
+      <h2 class="title">Tiles <small id="tileCount"></small></h2>
+      <div class="cats" id="cats" role="toolbar" aria-label="Tile categories"></div>
+      <div class="grid" id="grid"></div>
+      <div class="dots" id="dots" role="radiogroup" aria-label="Stamp color"></div>
+      <div class="inspector" id="inspector"></div>
+    </div>
+    <div class="pane">
+      <h2 class="title">Sequence <small id="seqCount"></small></h2>
+      <div class="seq" id="seqList"></div>
+      <button class="gen" id="genBtn" type="button"><span id="genLabel">Generate</span><span id="genIcon" aria-hidden="true">▶</span></button>
+    </div>
+  </section>
+
+  <section class="card tl" aria-label="Sequence timeline">
+    <div class="rail">
+      <div class="thumb" id="thumb" title="Selected tile"></div>
+      <button class="railadd" id="railAdd" type="button" aria-label="New custom tile">+</button>
+    </div>
+    <div class="tlmain">
+      <div class="tlhead">
+        <h2>Sequence</h2>
+        <div class="knobs">
+          <label>BPM <input id="bpm" type="number" min="40" max="240" step="1"></label>
+          <label>Steps <select id="steps"><option>16</option><option>32</option><option>64</option></select></label>
+        </div>
+      </div>
+      <div class="scroller"><div class="lanes" id="lanes"></div></div>
+      <div class="filters">
+        <span class="lbl">Filters</span>
+        <div id="filters" style="display:contents"></div>
+        <div class="icons">
+          <button type="button" id="gridBtn" aria-label="Show grid" title="Grid lines">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
+          <button type="button" id="focusBtn" aria-label="Show selected block's tile" title="Show selected block's tile">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+          <button type="button" id="copyBtn" aria-label="Copy stamped tags" title="Copy [fx] tags">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
+        </div>
+      </div>
+      <div class="out" id="out"><span class="caps muted" style="font-size:11px">Stamped tags</span><pre id="outText"></pre></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="custom" aria-label="Custom tile">
+  <form method="dialog" class="modal" id="customForm">
+    <button class="close" value="cancel" aria-label="Close">×</button>
+    <div class="bigtile">
+      <div class="plus" aria-hidden="true">+</div>
+      <div class="lbl">Custom tile</div>
+      <input id="cName" maxlength="60" placeholder="Name this tile" aria-label="Tile name">
+    </div>
+    <div class="srcs" role="group" aria-label="Tile source">
+      <button type="button" class="srcbtn" data-src="upload" aria-pressed="false"><div class="box">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v4h16v-4"/></svg></div><span>UPLOAD</span></button>
+      <button type="button" class="srcbtn" data-src="record" aria-pressed="false"><div class="box" id="recBox">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></div><span id="recLbl">RECORD</span></button>
+      <button type="button" class="srcbtn" data-src="sample" aria-pressed="false"><div class="box">
+        <svg width="38" height="30" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 10v0M6 7v6M10 4v12M14 1v18M18 4v12M22 7v6M26 10v0"/></svg></div><span>SAMPLE</span></button>
+    </div>
+    <select id="cSample" class="sample" hidden aria-label="Library stem to sample"></select>
+    <input id="cFile" type="file" accept="audio/*" hidden>
+    <div class="dots" id="cDots" role="radiogroup" aria-label="Tile color" style="margin:0"></div>
+    <div class="timer" id="cTimer"><i></i><span id="cTime">0:00</span></div>
+    <p class="note" id="cNote">Upload a sound, record one, or sample a library stem. Then pick a color and stamp it.</p>
+    <button type="button" class="stamp" id="cStamp">Stamp</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const FX = [{"id":"FX_AMB_AIR_001","name":"bed_altitude_wind","cat":"Ambience Air","desc":"Smooth laminar evening breeze across open lake at altitude; low-density air turbulence","place":"Height channels (Top L/R/Rear) + Wide Stereo","az":0.0,"el":90.0,"dist":30.0,"hpf":160.0,"lpfA":6500.0,"lpfB":3200.0,"peak":450.0,"q":0.7,"gA":-24.0,"gB":-33.0,"recipe":"Brown noise; 24dB/oct bandpass; sine LFO 0.08Hz depth 15%; soft transient damping","auto":"Ducks -9dB at 50ft AGL entering tree-canopy wind shadow; LPF closes 6500Hz to 3200Hz","tag":"[fx:bed_altitude_wind;az=0;el=90;dist=30;lpf=6500->3200;gain=-24->-33]"},{"id":"FX_AMB_AIR_002","name":"bed_rooftop_vortex_wind","cat":"Ambience Air","desc":"Turbulent skyscraper shear wind across parapet ledges; high-velocity edge whistling","place":"Top Front/Rear Height Bed","az":0.0,"el":95.0,"dist":40.0,"hpf":95.0,"lpfA":7000.0,"lpfB":1800.0,"peak":320.0,"q":1.2,"gA":-18.0,"gB":-31.0,"recipe":"Brown noise + filtered white noise spike; irregular dual-LFO crossfade (0.14Hz / 0.31Hz)","auto":"Dynamic vortex roll during crane descents; rapid low-end acoustic sheltering behind parapet","tag":"[fx:bed_rooftop_vortex_wind;az=0;el=95;dist=40;lpf=7000->1800;gain=-18->-31]"},{"id":"FX_AMB_AIR_003","name":"bed_desert_thermal_updraft","cat":"Ambience Air","desc":"Dry laminar desert cross-draft sweeping across sandstone rim; minimal particulate drag","place":"Height + Wide Stereo","az":0.0,"el":85.0,"dist":35.0,"hpf":150.0,"lpfA":6000.0,"lpfB":2900.0,"peak":390.0,"q":0.8,"gA":-22.0,"gB":-31.0,"recipe":"Pink noise into parallel resonant bandpass filters; 0.05Hz random drift generator","auto":"Exponential high-shelf attenuation as camera drops into shaded canyon floor","tag":"[fx:bed_desert_thermal_updraft;az=0;el=85;dist=35;lpf=6000->2900;gain=-22->-31]"},{"id":"FX_AMB_AIR_004","name":"bed_heavy_snow_blanket","cat":"Ambience Air","desc":"Deadened winter air over fresh powder snow (-8dB >2.5kHz porous boundary absorption)","place":"Overhead + Wide L/R","az":0.0,"el":60.0,"dist":20.0,"hpf":100.0,"lpfA":2500.0,"lpfB":1800.0,"peak":280.0,"q":0.6,"gA":-32.0,"gB":-36.0,"recipe":"High-damped pink noise; steep 48dB/oct shelving at 2.5kHz; zero transient excitation","auto":"Steady state anechoic muffling; attenuates all boundary reflections within 3m of ground","tag":"[fx:bed_heavy_snow_blanket;az=0;el=60;dist=20;lpf=2500->1800;gain=-32->-36]"},{"id":"FX_AMB_AIR_005","name":"bed_tunnel_standing_wave","cat":"Ambience Air","desc":"Subterranean air-handler sub-bass pressure & 48Hz axial concrete room mode","place":"LFE + Surround Bed","az":0.0,"el":20.0,"dist":15.0,"hpf":32.0,"lpfA":1200.0,"lpfB":2400.0,"peak":52.0,"q":2.2,"gA":-22.0,"gB":-18.0,"recipe":"Sine wave 48Hz + low-passed brown noise rumble; slow pulse amplitude modulation (0.02Hz)","auto":"Expands into full LFE immersion as camera penetrates below subterranean bulkhead threshold","tag":"[fx:bed_tunnel_standing_wave;az=0;el=20;dist=15;lpf=1200->2400;gain=-22->-18]"},{"id":"FX_AMB_AIR_006","name":"bed_conifer_whisper_wind","cat":"Ambience Air","desc":"Gentle thermal breeze sifting through high pine crests; soft upper-mid diffuse hiss","place":"Top L/R Height Channels","az":15.0,"el":75.0,"dist":25.0,"hpf":240.0,"lpfA":5400.0,"lpfB":8200.0,"peak":1650.0,"q":0.95,"gA":-28.0,"gB":-23.0,"recipe":"Dual pink/white noise blends; 12dB/oct resonant bandpass; organic stereo spread","auto":"Elevates overhead when descending below 10m AGL; spatial spread narrows from 100% to 60%","tag":"[fx:bed_conifer_whisper_wind;az=15;el=75;dist=25;lpf=5400->8200;gain=-28->-23]"},{"id":"FX_AMB_FOL_001","name":"bed_canopy_foliage","cat":"Ambience Foliage","desc":"High-frequency sibilant hiss through pine needles + birch leaf flutter; dense foliage canopy","place":"Surround bed elevating to Height channels","az":-110.0,"el":65.0,"dist":12.0,"hpf":600.0,"lpfA":8500.0,"lpfB":14000.0,"peak":3500.0,"q":1.1,"gA":-26.0,"gB":-20.5,"recipe":"Pink noise; granular grain cloud (15-45ms grains); fast jitter amplitude modulation (4.2Hz)","auto":"Expands from rear surround to envelop full overhead grid when canopy breaches camera frame","tag":"[fx:bed_canopy_foliage;az=-110;el=65;dist=12;lpf=8500->14000;gain=-26->-20.5]"},{"id":"FX_AMB_FOL_002","name":"bed_silica_sand_saltation","cat":"Ambience Foliage","desc":"Crystalline silica sand skittering on rock ledges & dry creosote rattle","place":"Surround bed","az":-80.0,"el":25.0,"dist":9.0,"hpf":800.0,"lpfA":6500.0,"lpfB":16000.0,"peak":4800.0,"q":1.4,"gA":-27.0,"gB":-21.5,"recipe":"White noise bursts convolved with dry gravel impulses; micro-envelopes 8ms duration","auto":"Low-angle tracking boost (+5.5dB) within 1.5m ground clearance; pan swings with camera pan","tag":"[fx:bed_silica_sand_saltation;az=-80;el=25;dist=9;lpf=6500->16000;gain=-27->-21.5]"},{"id":"FX_AMB_FOL_003","name":"bed_aspen_leaf_flutter","cat":"Ambience Foliage","desc":"Rapid papery quaking of trembling aspen leaves under intermittent gusts","place":"Wide Left/Right Surrounds","az":90.0,"el":45.0,"dist":11.0,"hpf":450.0,"lpfA":7200.0,"lpfB":15500.0,"peak":4100.0,"q":1.25,"gA":-29.0,"gB":-22.0,"recipe":"Pink noise modulated by rectified triangle wave (8-14Hz); randomized micro-clicks","auto":"Azimuth tracks source tree clusters; dynamic sidechain dip during dialogue deliveries","tag":"[fx:bed_aspen_leaf_flutter;az=90;el=45;dist=11;lpf=7200->15500;gain=-29->-22]"},{"id":"FX_AMB_FOL_004","name":"bed_dry_underbrush_creak","cat":"Ambience Foliage","desc":"Stressed scrub branches groaning and dry twigs snapping under thermal contraction","place":"Rear Quarter Surrounds","az":-135.0,"el":10.0,"dist":7.0,"hpf":300.0,"lpfA":4800.0,"lpfB":12000.0,"peak":1850.0,"q":1.6,"gA":-34.0,"gB":-24.0,"recipe":"Comb-filtered impulses + resonant wood cavity model; decay 120ms","auto":"Proximity gain scaling +10dB on footfall approach; high shelf opens at <3m distance","tag":"[fx:bed_dry_underbrush_creak;az=-135;el=10;dist=7;lpf=4800->12000;gain=-34->-24]"},{"id":"FX_AMB_WAT_001","name":"bed_shoreline_water","cat":"Ambience Water","desc":"Capillary lake ripples lapping hollowly against wet granite shoreline boulders","place":"Hard-panned Wide L/R (-75/+75 deg)","az":75.0,"el":15.0,"dist":18.0,"hpf":220.0,"lpfA":5000.0,"lpfB":9500.0,"peak":1100.0,"q":0.9,"gA":-28.0,"gB":-24.0,"recipe":"Pink noise; sine LFO 0.36Hz; resonant liquid low-pass filter; asymmetric attack/decay","auto":"Lowers into front-left quadrant as camera turns toward camp clearing; distance attenuation 6dB/dd","tag":"[fx:bed_shoreline_water;az=75;el=15;dist=18;lpf=5000->9500;gain=-28->-24]"},{"id":"FX_AMB_WAT_002","name":"bed_canopy_rain_sheet","cat":"Ambience Water","desc":"Dense pink-noise rain curtain against glass & corrugated tin awnings","place":"360 Surround & Overhead Height","az":-60.0,"el":70.0,"dist":10.0,"hpf":450.0,"lpfA":5200.0,"lpfB":16800.0,"peak":4200.0,"q":0.8,"gA":-25.0,"gB":-17.5,"recipe":"Continuous pink noise bed + dense white noise granular drops (120 drops/sec)","auto":"Drops into surround channels as camera ducks under overhang; high-cut pulls 16.8kHz to 5.2kHz","tag":"[fx:bed_canopy_rain_sheet;az=-60;el=70;dist=10;lpf=5200->16800;gain=-25->-17.5]"},{"id":"FX_AMB_WAT_003","name":"bed_subterranean_drip_pool","cat":"Ambience Water","desc":"Rhythmic groundwater droplets falling into stagnant deep pool in limestone cavern","place":"Center-Left Object Track + Wet IR Tail","az":-40.0,"el":-10.0,"dist":14.0,"hpf":180.0,"lpfA":3800.0,"lpfB":13500.0,"peak":1720.0,"q":2.1,"gA":-33.0,"gB":-21.0,"recipe":"Modulated sine blips (1.2kHz to 600Hz pitch sweep in 22ms) + 3.8s diffuse plate reverb","auto":"Early reflection pre-delay expands from 25ms to 65ms as distance from chamber center increases","tag":"[fx:bed_subterranean_drip_pool;az=-40;el=-10;dist=14;lpf=3800->13500;gain=-33->-21]"},{"id":"FX_AMB_WAT_004","name":"bed_culvert_storm_drain_rush","cat":"Ambience Water","desc":"Turbulent runoff torrent surging through concrete cylindrical culvert waveguide","place":"Front Lower L/C/R Bed","az":0.0,"el":-25.0,"dist":8.0,"hpf":85.0,"lpfA":2800.0,"lpfB":11200.0,"peak":620.0,"q":1.85,"gA":-26.0,"gB":-15.0,"recipe":"Brown/pink noise mix filtered through 3 resonant peaks (280Hz, 620Hz, 1.4kHz); fast liquid flutter","auto":"Gain surges +11dB and resonance sharpens as camera moves directly over street grate opening","tag":"[fx:bed_culvert_storm_drain_rush;az=0;el=-25;dist=8;lpf=2800->11200;gain=-26->-15]"},{"id":"FX_FOL_PNT_001","name":"sfx_clearing_human_mechanical","cat":"Point-Source Foley","desc":"Stationary SUV/truck cooling exhaust manifold metallic ticks, subtle boot shifts on gravel, loon call","place":"Center/LCR Narrow Object Tracks","az":10.0,"el":10.0,"dist":8.0,"hpf":120.0,"lpfA":3800.0,"lpfB":17500.0,"peak":2200.0,"q":1.4,"gA":-42.0,"gB":-16.0,"recipe":"White/Triangle impulses (3.5/s); high Q resonator; mechanical resonance damping","auto":"Pinpoints to truck grill coordinates (Az 10, El 10); shifts into front-center focus on approach","tag":"[fx:sfx_clearing_human_mechanical;az=10;el=10;dist=8;lpf=3800->17500;gain=-42->-16]"},{"id":"FX_FOL_PNT_002","name":"sfx_street_puddle_transients","cat":"Point-Source Foley","desc":"Hydroplaning tire sizzle pass-by and boot splash in storm drain","place":"LCR Center Objects","az":-15.0,"el":5.0,"dist":6.0,"hpf":140.0,"lpfA":3100.0,"lpfB":18500.0,"peak":2800.0,"q":1.3,"gA":-44.0,"gB":-15.0,"recipe":"Filtered noise bursting with fast 2ms attack and non-linear liquid envelope","auto":"Left-to-right sweep across front staging; high frequencies unmask instantly upon ground impact","tag":"[fx:sfx_street_puddle_transients;az=-15;el=5;dist=6;lpf=3100->18500;gain=-44->-15]"},{"id":"FX_FOL_PNT_003","name":"sfx_gravel_boot_shift","cat":"Point-Source Foley","desc":"Dry crunch of heavy work boots shifting on crushed granite & dirt track","place":"Center Object","az":5.0,"el":-15.0,"dist":2.5,"hpf":160.0,"lpfA":4200.0,"lpfB":17500.0,"peak":2600.0,"q":1.5,"gA":-35.0,"gB":-16.0,"recipe":"Multi-layered granular sample trigger convolved with dry particulate friction noise","auto":"Direct point source locked below camera line; proximity bass shelf (+4dB @ 180Hz) at <2m","tag":"[fx:sfx_gravel_boot_shift;az=5;el=-15;dist=2.5;lpf=4200->17500;gain=-35->-16]"},{"id":"FX_FOL_PNT_004","name":"sfx_cabin_door_latch","cat":"Point-Source Foley","desc":"Heavy timber cabin door latch click with 38ms porch slapback reflection","place":"Front Left Object","az":-25.0,"el":5.0,"dist":5.0,"hpf":110.0,"lpfA":3900.0,"lpfB":16500.0,"peak":950.0,"q":1.3,"gA":-32.0,"gB":-15.0,"recipe":"High-impact metallic transient strike (2ms) followed by low timber cavity thud (45ms)","auto":"Slapback pre-delay tightens from 38ms to 12ms as camera moves past porch railing threshold","tag":"[fx:sfx_cabin_door_latch;az=-25;el=5;dist=5;lpf=3900->16500;gain=-32->-15]"},{"id":"FX_FOL_PNT_005","name":"sfx_backpack_buckle_clink","cat":"Point-Source Foley","desc":"Nervous tactile nylon strap tension & plastic/metal buckle snap","place":"Close Center Object","az":-8.0,"el":0.0,"dist":1.5,"hpf":350.0,"lpfA":5500.0,"lpfB":18000.0,"peak":3800.0,"q":1.8,"gA":-30.0,"gB":-16.0,"recipe":"High-passed white impulse with 1.8kHz secondary chime ring; envelope decay 35ms","auto":"Locked to Porky's chest position; tracks head turns with slight azimuth pan (-12 to -4 deg)","tag":"[fx:sfx_backpack_buckle_clink;az=-8;el=0;dist=1.5;lpf=5500->18000;gain=-30->-16]"},{"id":"FX_FOL_PNT_006","name":"sfx_heavy_canvas_rustle","cat":"Point-Source Foley","desc":"Coarse woven canvas jacket arm sweep and friction against zipper teeth","place":"Close Left Object","az":-20.0,"el":-5.0,"dist":1.8,"hpf":280.0,"lpfA":4600.0,"lpfB":15000.0,"peak":2400.0,"q":1.15,"gA":-34.0,"gB":-18.0,"recipe":"Low-velocity filtered noise sweep; dynamic envelope follower linked to character gesture","auto":"Gain attenuates rapidly with inverse square curve beyond 3m; tight stereo focus","tag":"[fx:sfx_heavy_canvas_rustle;az=-20;el=-5;dist=1.8;lpf=4600->15000;gain=-34->-18]"},{"id":"FX_MEC_URB_001","name":"sfx_neon_hvac_drones","cat":"Mechanical/Urban","desc":"Flickering neon ballast 120Hz buzz, high-pressure steam vent hiss, industrial chiller turbine","place":"L/R Side Surrounds","az":85.0,"el":30.0,"dist":14.0,"hpf":60.0,"lpfA":2400.0,"lpfB":15000.0,"peak":120.0,"q":2.5,"gA":-38.0,"gB":-19.0,"recipe":"120Hz sawtooth wave + 60Hz square harmonic sub; pink noise hiss layer with bandpass","auto":"Balances between left alley vent and right storefront neon sign; expands during wide street shots","tag":"[fx:sfx_neon_hvac_drones;az=85;el=30;dist=14;lpf=2400->15000;gain=-38->-19]"},{"id":"FX_MEC_URB_002","name":"sfx_occluded_reactor_breach","cat":"Mechanical/Urban","desc":"Heavy turbine & hydraulic pumps muffled behind 12-inch steel blast door then un-occluded","place":"Center + Wide L/R","az":0.0,"el":15.0,"dist":10.0,"hpf":55.0,"lpfA":420.0,"lpfB":18500.0,"peak":850.0,"q":1.5,"gA":-36.0,"gB":-14.0,"recipe":"Sub-octave sine stack (42Hz, 84Hz) + high-speed metallic rotor whine modulated by brown noise","auto":"Massive acoustic de-occlusion jump (+22dB, LPF snaps 420Hz to 18.5kHz) as blast door breaks seal","tag":"[fx:sfx_occluded_reactor_breach;az=0;el=15;dist=10;lpf=420->18500;gain=-36->-14]"},{"id":"FX_MEC_URB_003","name":"sfx_doppler_car_passby","cat":"Mechanical/Urban","desc":"High-speed sedan asphalt tire blast & engine Doppler pitch shift","place":"L to R Tracking Object (-88 to +88 deg)","az":-88.0,"el":2.0,"dist":4.5,"hpf":80.0,"lpfA":2200.0,"lpfB":18500.0,"peak":620.0,"q":1.6,"gA":-38.0,"gB":-10.0,"recipe":"Low rumble + tire tread friction hiss convolved with variable Doppler pitch envelope (-6 semitones)","auto":"High-speed trajectory tracking across azimuth arc (-88° to +88°) in 1.4s; LPF snaps shut post-pass","tag":"[fx:sfx_doppler_car_passby;az=-88->88;el=2;dist=4.5;lpf=2200->18500;gain=-38->-10]"},{"id":"FX_MEC_URB_004","name":"sfx_subway_rail_grind","cat":"Mechanical/Urban","desc":"Steel wheel flanging against tight curved track; resonant metallic screech and low bogie rumble","place":"Front Left Lower Object","az":-45.0,"el":-15.0,"dist":22.0,"hpf":75.0,"lpfA":1800.0,"lpfB":14500.0,"peak":3400.0,"q":3.2,"gA":-35.0,"gB":-16.5,"recipe":"FM synthesized bell-like metal scream with randomized pitch modulation + 65Hz heavy drone","auto":"Wall reflections smear into rear surround as subway enters tunnel bend; gain decays over 4.5s","tag":"[fx:sfx_subway_rail_grind;az=-45;el=-15;dist=22;lpf=1800->14500;gain=-35->-16.5]"},{"id":"FX_WLD_VOC_001","name":"sfx_common_loon_call","cat":"Wildlife/Vocal","desc":"Haunting common loon tremolo & wail reflecting across calm water boundary","place":"Far-Field L/R Lake Horizon","az":-45.0,"el":5.0,"dist":65.0,"hpf":400.0,"lpfA":3400.0,"lpfB":9200.0,"peak":1450.0,"q":2.8,"gA":-36.0,"gB":-22.0,"recipe":"Pure sine carrier with gentle vibrato (5.5Hz) + second harmonic formant at 2.9kHz","auto":"Water surface reflection creates 18ms pre-delay comb filter; stereo diffusion widens with distance","tag":"[fx:sfx_common_loon_call;az=-45;el=5;dist=65;lpf=3400->9200;gain=-36->-22]"},{"id":"FX_WLD_VOC_002","name":"sfx_insect_wing_tremor","cat":"Wildlife/Vocal","desc":"Micro-proximity insect wing preflight buzz & chitin clicks","place":"Binaural Close LCR","az":0.0,"el":0.0,"dist":1.2,"hpf":180.0,"lpfA":8000.0,"lpfB":19000.0,"peak":290.0,"q":2.1,"gA":-28.0,"gB":-14.0,"recipe":"145Hz square-wave fundamental with asymmetric pulse-width modulation; transient chitin clicks","auto":"Tight binaural tracking orbiting around listener head (0 to 360 deg); gain linked to wing flutter RPM","tag":"[fx:sfx_insect_wing_tremor;az=0;el=0;dist=1.2;lpf=8000->19000;gain=-28->-14]"},{"id":"FX_WLD_VOC_003","name":"bed_cricket_night_chorus","cat":"Wildlife/Vocal","desc":"Stridulating field crickets & katydids in warm night air","place":"Wide Surround Bed","az":120.0,"el":10.0,"dist":14.0,"hpf":1200.0,"lpfA":6000.0,"lpfB":15500.0,"peak":4600.0,"q":2.4,"gA":-30.0,"gB":-21.0,"recipe":"High-frequency resonant impulse bursts at 4.6kHz; rhythmic cadence sync (3.2 bursts/sec)","auto":"Envelops listeners in 360 space; ducks -6dB dynamically during foreground character dialogue","tag":"[fx:bed_cricket_night_chorus;az=120;el=10;dist=14;lpf=6000->15500;gain=-30->-21]"},{"id":"FX_WLD_VOC_004","name":"sfx_coyote_distant_pack","cat":"Wildlife/Vocal","desc":"Distant desert coyote yips and group howl echoing off rocky bluffs","place":"Rear Far Surround","az":-160.0,"el":18.0,"dist":80.0,"hpf":350.0,"lpfA":2100.0,"lpfB":6800.0,"peak":1150.0,"q":2.3,"gA":-38.0,"gB":-26.0,"recipe":"Formant oscillator with gliding pitch envelopes (800Hz to 1.6kHz); diffuse canyon IR tail","auto":"Air absorption rolls off upper harmonics above 3kHz; diffuse wet reflection delayed by 230ms","tag":"[fx:sfx_coyote_distant_pack;az=-160;el=18;dist=80;lpf=2100->6800;gain=-38->-26]"}];
+const CATS = [["all","All"],["Ambience Air","Air"],["Ambience Foliage","Foliage"],["Ambience Water","Water"],["Point-Source Foley","Foley"],["Mechanical/Urban","Urban"],["Wildlife/Vocal","Wildlife"],["custom","Custom"]];
+const COLORS = ["--c0","--c1","--c2","--c3"].map(v => getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+const COLOR_NAMES = ["Blue","White","Red","Yellow"];
+const STORE = "stamp-tiles-by-hg.v1";
+
+/* ---------- state ---------- */
+function blankState(){ return { v:1, bpm:96, steps:16, active:0, labels:["","","",""], lanesOn:[true,true,true,true], grid:true, custom:[], blocks:[] }; }
+let state = blankState();
+try { const raw = localStorage.getItem(STORE); if (raw) state = sanitize(JSON.parse(raw)); } catch (e) { /* storage unavailable: start fresh */ }
+let cat = "all", selectedTile = FX[0] ? FX[0].id : null, selectedBlock = null;
+
+function sanitize(raw){
+  const s = blankState();
+  if (!raw || typeof raw !== "object") return s;
+  s.bpm = clamp(Number(raw.bpm) || 96, 40, 240);
+  s.steps = [16,32,64].includes(Number(raw.steps)) ? Number(raw.steps) : 16;
+  s.active = clamp(Number(raw.active) || 0, 0, 3);
+  if (Array.isArray(raw.labels)) s.labels = [0,1,2,3].map(i => String(raw.labels[i] ?? "").slice(0,40));
+  if (Array.isArray(raw.lanesOn)) s.lanesOn = [0,1,2,3].map(i => raw.lanesOn[i] !== false);
+  s.grid = raw.grid !== false;
+  if (Array.isArray(raw.custom)) s.custom = raw.custom.filter(c => c && c.id && c.name).map(c => ({
+    id:String(c.id), name:String(c.name).slice(0,60), src:["upload","record","sample"].includes(c.src) ? c.src : "upload",
+    base: c.base ? String(c.base) : null, dur: Number(c.dur) || 0, color: clamp(Number(c.color) || 0, 0, 3), file: c.file ? String(c.file).slice(0,120) : "" }));
+  const known = new Set([...FX.map(f => f.id), ...s.custom.map(c => c.id)]);
+  if (Array.isArray(raw.blocks)) s.blocks = raw.blocks.filter(b => b && known.has(b.tile)).map(b => ({
+    id:String(b.id || uid("B")), tile:String(b.tile), lane:clamp(Number(b.lane)||0,0,3),
+    start:clamp(Math.round(Number(b.start)||0),0,s.steps-1), len:clamp(Math.round(Number(b.len)||1),1,s.steps) }));
+  s.blocks.forEach(b => { b.len = Math.min(b.len, s.steps - b.start); });
+  return s;
+}
+let saveTimer;
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }, 150); }
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+function clamp(n, a, b){ return Math.min(b, Math.max(a, n)); }
+function uid(p){ return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function el(tag, props, ...kids){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(props || {})) {
+    if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "className" || k === "textContent" || k === "title" || k === "type" || k === "value") n[k] = v;
+    else n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+let toastTimer;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
+function pretty(name){ return name.replace(/^(bed|sfx)_/, "").replace(/_/g, " "); }
+function tileById(id){ return FX.find(f => f.id === id) || state.custom.find(c => c.id === id) || null; }
+function isCustom(t){ return !!t && !t.cat; }
+function baseFx(t){ return isCustom(t) && t.src === "sample" ? FX.find(f => f.id === t.base) : (isCustom(t) ? null : t); }
+function laneName(i){ return state.labels[i] || COLOR_NAMES[i]; }
+function stepSec(){ return 60 / state.bpm; }
+function tagFor(t, b){
+  const where = b ? ";lane=" + laneName(b.lane).replace(/[;\]]/g," ") + ";step=" + (b.start+1) + "-" + (b.start+b.len) : "";
+  if (!isCustom(t)) return t.tag.replace(/\]$/, where + "]");
+  const slug = t.name.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") || "custom";
+  const base = baseFx(t);
+  return "[fx:custom_" + slug + ";src=" + t.src + (base ? ";sample=" + base.name : "") + where + "]";
+}
+
+/* ---------- audio storage (IndexedDB, optional) ---------- */
+const audioBlobs = new Map(), audioBuffers = new Map();
+let dbp = null;
+function db(){
+  if (!dbp) dbp = new Promise((res, rej) => {
+    try { const r = indexedDB.open("stamp-tiles-by-hg", 1); r.onupgradeneeded = () => r.result.createObjectStore("audio"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  });
+  return dbp;
+}
+async function putAudio(id, blob){ audioBlobs.set(id, blob); try { const d = await db(); await new Promise((res, rej) => { const tx = d.transaction("audio","readwrite"); tx.objectStore("audio").put(blob, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (e) { return false; } }
+async function getAudio(id){ if (audioBlobs.has(id)) return audioBlobs.get(id); try { const d = await db(); const blob = await new Promise((res, rej) => { const r = d.transaction("audio").objectStore("audio").get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); }); if (blob) audioBlobs.set(id, blob); return blob; } catch (e) { return null; } }
+async function delAudio(id){ audioBlobs.delete(id); audioBuffers.delete(id); try { const d = await db(); d.transaction("audio","readwrite").objectStore("audio").delete(id); } catch (e) {} }
+
+/* ---------- render: tiles ---------- */
+function visibleTiles(){
+  if (cat === "custom") return state.custom;
+  if (cat === "all") return [...state.custom, ...FX];
+  return FX.filter(f => f.cat === cat);
+}
+function renderCats(){
+  $("cats").replaceChildren(...CATS.map(([id, label]) => el("button", { type:"button", className:"chip", "aria-pressed": String(cat === id), onclick:() => { cat = id; renderTiles(); renderCats(); } }, label)));
+}
+function renderTiles(){
+  const used = new Map();
+  for (const b of state.blocks) { if (!used.has(b.tile)) used.set(b.tile, new Set()); used.get(b.tile).add(b.lane); }
+  const tiles = visibleTiles().map(t => {
+    const lanes = [...(used.get(t.id) || [])].sort();
+    return el("button", { type:"button", className:"tile" + (t.id === selectedTile ? " sel" : ""), "aria-pressed": String(t.id === selectedTile),
+        "aria-label": pretty(t.name) + (lanes.length ? ", stamped" : ""), onclick:() => selectTile(t.id) },
+      el("span", { className:"cat" }, isCustom(t) ? "Custom" : t.cat.replace("Ambience ", "").replace("Point-Source ", "")),
+      el("span", { className:"used" }, lanes.map(l => el("i", { style:{ background: COLORS[l] } }))),
+      el("span", { className:"nm" }, pretty(t.name)),
+      isCustom(t) ? el("span", { className:"src" }, t.src) : el("span", { className:"src", style:{ color:"var(--dim)" } }, t.id.replace("FX_", "")));
+  });
+  const add = el("button", { type:"button", className:"tile add", onclick:openCustom, "aria-label":"New custom tile" },
+    el("span", { className:"plus", "aria-hidden":"true" }, "+"), el("span", { className:"lbl" }, "CUSTOM TILE"));
+  $("grid").replaceChildren(add, ...tiles);
+  $("tileCount").textContent = (FX.length + state.custom.length) + " tiles";
+}
+function renderDots(){
+  $("dots").replaceChildren(...COLORS.map((c, i) => el("button", { type:"button", className:"dot", role:"radio", "aria-checked": String(state.active === i), "aria-pressed": String(state.active === i),
+    "aria-label":"Stamp into " + laneName(i) + " lane", title: laneName(i), style:{ background:c, color:c }, onclick:() => { state.active = i; save(); renderDots(); renderInspector(); } })),
+    el("span", { className:"hint" }, "Stamps into the " + laneName(state.active) + " lane"));
+}
+function renderInspector(){
+  const t = tileById(selectedTile), box = $("inspector");
+  if (!t) { box.replaceChildren(el("p", { className:"empty" }, "Select a tile to see its sound, then stamp it into the sequence.")); return; }
+  const base = baseFx(t);
+  const facts = base ? [
+    ["Placement", base.place], ["Azimuth / Elev", Math.round(base.az) + "° / " + Math.round(base.el) + "°"], ["Distance", base.dist + " m"],
+    ["HPF", base.hpf + " Hz"], ["LPF", base.lpfA + " → " + base.lpfB + " Hz"], ["Peak / Q", base.peak + " Hz / " + base.q], ["Gain", base.gA + " → " + base.gB + " dB"]
+  ] : [["Source", t.src], ["Length", t.dur ? t.dur.toFixed(1) + " s" : "—"], ["File", t.file || "recording"]];
+  box.replaceChildren(
+    el("div", { className:"head" },
+      el("div", {}, el("h3", {}, pretty(t.name)), el("div", { className:"id" }, isCustom(t) ? "Custom tile" + (base ? " · sampled from " + base.id : "") : t.id + " · " + t.cat)),
+      el("div", { className:"actions" },
+        el("button", { type:"button", className:"btn", onclick:() => preview(t) }, "▶ Preview"),
+        isCustom(t) && el("button", { type:"button", className:"btn danger", onclick:() => removeCustom(t.id) }, "Remove"))),
+    base && el("p", {}, base.desc),
+    el("div", { className:"facts" }, facts.map(([k, v]) => el("div", { className:"fact" }, el("b", {}, k), el("span", {}, v)))),
+    base && el("div", { className:"recipe" }, el("b", { className:"caps", style:{ fontSize:"10px", color:"var(--dim)" } }, "Recipe  "), base.recipe),
+    base && el("div", { className:"recipe" }, el("b", { className:"caps", style:{ fontSize:"10px", color:"var(--dim)" } }, "Automation  "), base.auto),
+    el("div", { className:"tag" }, tagFor(t)),
+    el("div", { className:"actions", style:{ justifyContent:"flex-end" } },
+      el("span", { className:"muted", style:{ fontSize:"12px" } }, "Into " + laneName(state.active) + " lane"),
+      el("button", { type:"button", className:"stamp", onclick:() => stampTile(t.id, state.active) }, "Stamp")));
+}
+function renderThumb(){
+  const t = tileById(selectedTile), th = $("thumb");
+  th.replaceChildren(t ? pretty(t.name) : "", el("i", { style:{ background: COLORS[state.active] } }));
+}
+function selectTile(id){ selectedTile = id; renderTiles(); renderInspector(); renderThumb(); }
+
+/* ---------- render: sequence list + timeline ---------- */
+function sortedBlocks(){ return [...state.blocks].sort((a, b) => a.start - b.start || a.lane - b.lane); }
+function renderSeq(){
+  const list = sortedBlocks();
+  $("seqCount").textContent = list.length ? list.length + " stamped" : "";
+  if (!list.length) { $("seqList").replaceChildren(el("p", { className:"empty" }, "Nothing stamped yet. Pick a tile and a color, then press Stamp — or click an empty spot on the timeline.")); return; }
+  $("seqList").replaceChildren(...list.map(b => {
+    const t = tileById(b.tile);
+    return el("button", { type:"button", className:"row" + (b.id === selectedBlock ? " sel" : ""), onclick:() => { selectedBlock = b.id; selectTile(b.tile); renderSeq(); renderLanes(); } },
+      el("span", { className:"sq", style:{ background: COLORS[b.lane], opacity: state.lanesOn[b.lane] ? 1 : .3 } }),
+      el("span", {}, el("div", { className:"t" }, pretty(t.name)),
+        el("div", { className:"s" }, laneName(b.lane) + " · step " + (b.start + 1) + (b.len > 1 ? "–" + (b.start + b.len) : ""))));
+  }));
+}
+function renderLanes(){
+  const n = state.steps, cols = "repeat(" + n + ",minmax(0,1fr))";
+  const lanes = $("lanes");
+  lanes.classList.toggle("nogrid", !state.grid);
+  lanes.style.minWidth = Math.max(640, n * 40) + "px";
+  const ruler = el("div", { className:"ruler", style:{ gridTemplateColumns: cols } }, Array.from({ length:n }, (_, i) => el("span", {}, (i % 4 === 0) ? String(i / 4 + 1) : "")));
+  const rows = [0,1,2,3].map(l => {
+    const lane = el("div", { className:"lane" + (state.lanesOn[l] ? "" : " off"), "data-lane": l, style:{ gridTemplateColumns: cols } },
+      Array.from({ length:n }, (_, i) => el("div", { className:"cell", "data-step": i })));
+    for (const b of state.blocks.filter(x => x.lane === l)) {
+      const t = tileById(b.tile);
+      const dark = l === 1 || l === 3;
+      const blk = el("div", { className:"block" + (b.id === selectedBlock ? " sel" : ""), "data-block": b.id, title: pretty(t.name) + " — drag to move, drag the right edge to resize",
+        style:{ left: (b.start / n * 100) + "%", width: "calc(" + (b.len / n * 100) + "% - 1px)", background: COLORS[l], color: dark ? "#161a22" : "#fff",
+          backgroundImage: "repeating-linear-gradient(90deg,transparent 0 calc(" + (100 / b.len) + "% - 1px),rgba(0,0,0,.22) calc(" + (100 / b.len) + "% - 1px) calc(" + (100 / b.len) + "%))" } },
+        el("span", {}, pretty(t.name)),
+        el("button", { type:"button", className:"x", "aria-label":"Remove block", onpointerdown:e => e.stopPropagation(), onclick:e => { e.stopPropagation(); removeBlock(b.id); } }, "×"),
+        el("div", { className:"grip", "data-grip":"1" }));
+      lane.append(blk);
+    }
+    return lane;
+  });
+  lanes.replaceChildren(ruler, ...rows, el("div", { className:"playhead", id:"playhead" }));
+}
+function renderFilters(){
+  $("filters").replaceChildren(...COLORS.map((c, i) => el("div", { className:"flt" },
+    el("button", { type:"button", className:"fdot", "aria-pressed": String(state.lanesOn[i]), "aria-label": (state.lanesOn[i] ? "Mute " : "Unmute ") + laneName(i) + " lane",
+      style:{ background:c }, onclick:() => { state.lanesOn[i] = !state.lanesOn[i]; save(); renderFilters(); renderLanes(); renderSeq(); } }),
+    el("input", { value: state.labels[i], placeholder: COLOR_NAMES[i].toLowerCase(), maxlength:"40", "aria-label": COLOR_NAMES[i] + " lane label",
+      oninput:e => { state.labels[i] = e.target.value; save(); renderDots(); renderSeq(); renderInspector(); } }))));
+  $("gridBtn").setAttribute("aria-pressed", String(state.grid));
+}
+function renderAll(){ $("bpm").value = state.bpm; $("steps").value = String(state.steps); renderCats(); renderTiles(); renderDots(); renderInspector(); renderThumb(); renderSeq(); renderLanes(); renderFilters(); }
+
+/* ---------- stamping + editing ---------- */
+function defaultLen(t){ return isCustom(t) && t.src !== "sample" && t.dur ? clamp(Math.ceil(t.dur / stepSec()), 1, 8) : 2; }
+function free(lane, start, len, ignore){ return start >= 0 && start + len <= state.steps && !state.blocks.some(b => b.id !== ignore && b.lane === lane && start < b.start + b.len && b.start < start + len); }
+function stampTile(tileId, lane, at){
+  const t = tileById(tileId); if (!t) return;
+  let len = defaultLen(t), start = at;
+  if (start == null) { start = 0; while (start < state.steps && !free(lane, start, len)) start++; }
+  while (len > 1 && !free(lane, start, len)) len--;
+  if (start >= state.steps || !free(lane, start, len)) { toast("No room in the " + laneName(lane) + " lane — move a block or add steps."); return; }
+  const b = { id: uid("B"), tile: tileId, lane, start, len };
+  state.blocks.push(b); selectedBlock = b.id; save();
+  renderSeq(); renderLanes(); renderTiles();
+  toast("Stamped " + pretty(t.name) + " into " + laneName(lane) + ", step " + (start + 1) + ".");
+}
+function removeBlock(id){ state.blocks = state.blocks.filter(b => b.id !== id); if (selectedBlock === id) selectedBlock = null; save(); renderSeq(); renderLanes(); renderTiles(); }
+function removeCustom(id){
+  const n = state.blocks.filter(b => b.tile === id).length;
+  if (n && !confirm("Remove this tile and its " + n + " stamp" + (n > 1 ? "s" : "") + " from the sequence?")) return;
+  state.custom = state.custom.filter(c => c.id !== id); state.blocks = state.blocks.filter(b => b.tile !== id);
+  delAudio(id); selectedTile = FX[0].id; save(); renderAll();
+}
+
+let drag = null;
+$("lanes").addEventListener("pointerdown", e => {
+  const lanes = $("lanes"), rect = lanes.getBoundingClientRect(), stepW = rect.width / state.steps;
+  const blkEl = e.target.closest(".block");
+  if (blkEl) {
+    const b = state.blocks.find(x => x.id === blkEl.dataset.block); if (!b) return;
+    selectedBlock = b.id; selectedTile = b.tile;
+    drag = { b, mode: e.target.dataset.grip ? "resize" : "move", x0: e.clientX, y0: e.clientY, start: b.start, len: b.len, lane: b.lane, stepW, laneH: blkEl.parentElement.getBoundingClientRect().height, moved:false };
+    lanes.setPointerCapture(e.pointerId);
+    renderSeq(); renderTiles(); renderInspector(); renderThumb();
+    blkEl.classList.add("sel"); lanes.querySelectorAll(".block.sel").forEach(n => { if (n !== blkEl) n.classList.remove("sel"); });
+    e.preventDefault(); return;
+  }
+  const laneEl = e.target.closest(".lane");
+  if (laneEl && selectedTile) {
+    const step = clamp(Math.floor((e.clientX - rect.left) / stepW), 0, state.steps - 1);
+    stampTile(selectedTile, Number(laneEl.dataset.lane), step);
+  }
+});
+$("lanes").addEventListener("pointermove", e => {
+  if (!drag) return;
+  const ds = Math.round((e.clientX - drag.x0) / drag.stepW), b = drag.b;
+  if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 3) drag.moved = true;
+  if (drag.mode === "resize") {
+    const len = clamp(drag.len + ds, 1, state.steps - b.start);
+    if (free(b.lane, b.start, len, b.id)) b.len = len;
+  } else {
+    const start = clamp(drag.start + ds, 0, state.steps - b.len);
+    const lane = clamp(drag.lane + Math.round((e.clientY - drag.y0) / drag.laneH), 0, 3);
+    if (free(lane, start, b.len, b.id)) { b.start = start; b.lane = lane; }
+  }
+  renderLanes();
+});
+function endDrag(){ if (!drag) return; drag = null; save(); renderSeq(); renderLanes(); renderTiles(); }
+$("lanes").addEventListener("pointerup", endDrag);
+$("lanes").addEventListener("pointercancel", endDrag);
+document.addEventListener("keydown", e => {
+  if (!selectedBlock || e.target.closest("input,select,textarea,dialog")) return;
+  const b = state.blocks.find(x => x.id === selectedBlock); if (!b) return;
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); removeBlock(b.id); }
+  else if (e.key === "ArrowLeft" && free(b.lane, b.start - 1, b.len, b.id)) { b.start--; save(); renderLanes(); renderSeq(); }
+  else if (e.key === "ArrowRight" && free(b.lane, b.start + 1, b.len, b.id)) { b.start++; save(); renderLanes(); renderSeq(); }
+  else if (e.key === "Escape") { selectedBlock = null; renderLanes(); renderSeq(); }
+});
+
+/* ---------- audio engine ---------- */
+let ctx = null, master = null, playing = null;
+const noiseCache = {};
+function audio(){
+  if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination); }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function noise(color){
+  if (noiseCache[color]) return noiseCache[color];
+  const len = ctx.sampleRate * 3, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    if (color === "brown") { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; }
+    else if (color === "pink") {
+      b0 = .99886*b0 + w*.0555179; b1 = .99332*b1 + w*.0750759; b2 = .969*b2 + w*.153852; b3 = .8665*b3 + w*.3104856;
+      b4 = .55*b4 + w*.5329522; b5 = -.7616*b5 - w*.016898; d[i] = (b0+b1+b2+b3+b4+b5+b6 + w*.5362) * .11; b6 = w * .115926;
+    } else d[i] = w * .5;
+  }
+  return (noiseCache[color] = buf);
+}
+function db2(g){ return Math.pow(10, g / 20); }
+function parseRecipe(r){
+  const s = r.toLowerCase(), idx = k => { const i = s.indexOf(k); return i < 0 ? 1e9 : i; };
+  const order = [["brown", idx("brown")], ["pink", idx("pink")], ["white", idx("white")]].sort((a, b) => a[1] - b[1]);
+  const color = order[0][1] < 1e9 ? order[0][0] : null;
+  const tones = [];
+  const reA = /(\d+(?:\.\d+)?)\s*hz\s*(sine|sawtooth|square|triangle)/g, reB = /(sine|sawtooth|square|triangle)(?:\s*wave)?\s*(\d+(?:\.\d+)?)\s*hz/g;
+  let m; while ((m = reA.exec(s))) tones.push([+m[1], m[2]]);
+  while ((m = reB.exec(s))) tones.push([+m[2], m[1]]);
+  const stack = s.match(/sine stack \(([^)]*)\)/); if (stack) stack[1].replace(/(\d+(?:\.\d+)?)\s*hz/g, (_, f) => tones.push([+f, "sine"]));
+  if (/pure sine carrier/.test(s)) tones.push([1450, "sine"]);
+  if (/fm synthesized/.test(s)) tones.push([3400, "sine"], [65, "sine"]);
+  if (/formant oscillator/.test(s)) tones.push([1150, "sawtooth"]);
+  const lfoM = s.match(/lfo\s*(?:\()?\s*(\d+(?:\.\d+)?)\s*hz/) || s.match(/modulation\s*\((\d+(?:\.\d+)?)\s*hz/) || s.match(/(?:modulat\w*|lfo)[^;]*?\((\d+(?:\.\d+)?)\s*hz/);
+  const depthM = s.match(/depth\s*(\d+)%/);
+  const rateM = s.match(/(\d+(?:\.\d+)?)\s*(?:\/s\b|drops\/sec|bursts\/sec)/);
+  const transient = /impulse|burst|click|blip|droplet|strike|transient|yips|chime/.test(s) && !/soft transient damping|zero transient/.test(s);
+  return { color: color || (tones.length ? null : "pink"), tones, lfo: lfoM ? +lfoM[1] : null, depth: depthM ? +depthM[1] / 100 : .3,
+    rate: rateM ? +rateM[1] : (transient ? 3 : null) };
+}
+function playFx(f, t0, dur){
+  const r = parseRecipe(f.recipe), nodes = [];
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = f.hpf || 40;
+  const pk = ctx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = f.peak || 1000; pk.Q.value = f.q || 1; pk.gain.value = 6;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+  lp.frequency.setValueAtTime(f.lpfA || 8000, t0); lp.frequency.linearRampToValueAtTime(f.lpfB || f.lpfA || 8000, t0 + dur);
+  const g = ctx.createGain(); const MAKEUP = 20;
+  const gA = Math.min(1, db2(f.gA + MAKEUP)), gB = Math.min(1, db2(f.gB + MAKEUP));
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gA, t0 + Math.min(.12, dur / 4));
+  g.gain.linearRampToValueAtTime(gB, Math.max(t0 + .13, t0 + dur - .12)); g.gain.linearRampToValueAtTime(0, t0 + dur);
+  const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  hp.connect(pk); pk.connect(lp); lp.connect(g);
+  if (pan) {
+    const sweep = f.tag.match(/az=(-?\d+)->(-?\d+)/);
+    const p = deg => Math.sin(deg * Math.PI / 180);
+    if (sweep) { pan.pan.setValueAtTime(p(+sweep[1]), t0); pan.pan.linearRampToValueAtTime(p(+sweep[2]), t0 + dur); }
+    else pan.pan.value = p(f.az || 0) * .9;
+    g.connect(pan); pan.connect(master);
+  } else g.connect(master);
+  let src = hp;
+  if (r.lfo || r.rate) {
+    const mod = ctx.createGain(); mod.connect(hp); src = mod;
+    if (r.rate) {
+      mod.gain.setValueAtTime(0, t0);
+      const step = 1 / r.rate; let n = 0;
+      for (let t = t0; t < t0 + dur && n < 400; t += step * (.6 + Math.random() * .8), n++) {
+        mod.gain.setValueAtTime(0, t); mod.gain.linearRampToValueAtTime(1, t + .004); mod.gain.exponentialRampToValueAtTime(.001, t + .05 + Math.random() * .08);
+      }
+    } else {
+      mod.gain.value = 1 - r.depth / 2;
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = r.lfo; og.gain.value = r.depth / 2;
+      o.connect(og); og.connect(mod.gain); o.start(t0); o.stop(t0 + dur + .1); nodes.push(o);
+    }
+  }
+  if (r.color) { const s = ctx.createBufferSource(); s.buffer = noise(r.color); s.loop = true; s.connect(src); s.start(t0, Math.random() * 2); s.stop(t0 + dur + .05); nodes.push(s); }
+  for (const [freq, type] of r.tones.slice(0, 4)) {
+    const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = freq; og.gain.value = r.color ? .35 : .5;
+    if (/pitch sweep|gliding pitch|doppler/i.test(f.recipe)) { o.frequency.setValueAtTime(freq * 1.4, t0); o.frequency.exponentialRampToValueAtTime(freq * .7, t0 + dur); }
+    o.connect(og); og.connect(src); o.start(t0); o.stop(t0 + dur + .05); nodes.push(o);
+  }
+  return nodes;
+}
+async function bufferFor(t){
+  if (audioBuffers.has(t.id)) return audioBuffers.get(t.id);
+  const blob = await getAudio(t.id); if (!blob) return null;
+  try { const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); audioBuffers.set(t.id, buf); return buf; } catch (e) { return null; }
+}
+async function playTile(t, t0, dur){
+  const base = baseFx(t);
+  if (base) return playFx(base, t0, dur);
+  const buf = await bufferFor(t);
+  if (!buf) { toast("The sound for " + pretty(t.name) + " isn't in this browser. Re-upload it from the tile."); return []; }
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = buf.duration < dur; g.gain.value = .9;
+  g.gain.setValueAtTime(.9, Math.max(t0, t0 + dur - .05)); g.gain.linearRampToValueAtTime(0, t0 + dur);
+  s.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur); return [s];
+}
+let previewNodes = [];
+async function preview(t){
+  audio(); stopAll();
+  const dur = isCustom(t) && !baseFx(t) ? Math.min(t.dur || 4, 12) : 4;
+  previewNodes = await playTile(t, ctx.currentTime + .05, dur);
+}
+function stopAll(){
+  for (const n of previewNodes) try { n.stop(); } catch (e) {}
+  previewNodes = [];
+  if (playing) { for (const n of playing.nodes) try { n.stop(); } catch (e) {} cancelAnimationFrame(playing.raf); playing = null; }
+  $("genBtn").classList.remove("playing"); $("genLabel").textContent = "Generate"; $("genIcon").textContent = "▶";
+  const ph = $("playhead"); if (ph) ph.style.display = "none";
+}
+function tagsText(){
+  const list = sortedBlocks().filter(b => state.lanesOn[b.lane]);
+  const sec = stepSec();
+  return ["STAMP TILES BY HG — SEQUENCE", state.bpm + " BPM · " + state.steps + " steps · 1 step = 1 beat", ""]
+    .concat(list.map(b => {
+      const t = tileById(b.tile), s0 = (b.start * sec).toFixed(2), s1 = ((b.start + b.len) * sec).toFixed(2);
+      return s0 + "s–" + s1 + "s  " + tagFor(t, b);
+    })).join("\n");
+}
+async function generate(){
+  if (playing) { stopAll(); return; }
+  const list = sortedBlocks().filter(b => state.lanesOn[b.lane]);
+  $("outText").textContent = tagsText(); $("out").classList.add("show");
+  if (!list.length) { toast("Stamp a tile first — the sequence is empty or every lane is muted."); return; }
+  audio(); stopAll();
+  const sec = stepSec(), t0 = ctx.currentTime + .15, total = state.steps * sec, nodes = [];
+  playing = { nodes, raf: 0 };
+  $("genBtn").classList.add("playing"); $("genLabel").textContent = "Stop"; $("genIcon").textContent = "■";
+  for (const b of list) nodes.push(...(await playTile(tileById(b.tile), t0 + b.start * sec, b.len * sec)));
+  const ph = $("playhead"), lanes = $("lanes");
+  ph.style.display = "block";
+  const tick = () => {
+    if (!playing) return;
+    const p = (ctx.currentTime - t0) / total;
+    if (p >= 1) { stopAll(); return; }
+    ph.style.left = (Math.max(0, p) * lanes.getBoundingClientRect().width) + "px";
+    playing.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+/* ---------- custom tile dialog ---------- */
+const draft = { src:null, blob:null, base:null, dur:0, file:"", color:0 };
+let rec = null, recTimer = null;
+function setTime(s){ const m = Math.floor(s / 60), r = Math.floor(s % 60); $("cTime").textContent = m + ":" + String(r).padStart(2, "0"); }
+function renderDraft(){
+  document.querySelectorAll(".srcbtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.src === draft.src)));
+  $("cSample").hidden = draft.src !== "sample";
+  $("cDots").replaceChildren(...COLORS.map((c, i) => el("button", { type:"button", className:"dot", role:"radio", "aria-checked": String(draft.color === i), "aria-pressed": String(draft.color === i),
+    "aria-label": laneName(i), title: laneName(i), style:{ background:c, color:c }, onclick:() => { draft.color = i; renderDraft(); } })));
+  const note = draft.src === "upload" && draft.blob ? "Uploaded: " + draft.file
+    : draft.src === "record" && draft.blob ? "Recorded " + draft.dur.toFixed(1) + " s. Record again to replace it."
+    : draft.src === "sample" ? "Sampling a library stem. Its recipe plays as this tile's sound."
+    : "Upload a sound, record one, or sample a library stem. Then pick a color and stamp it.";
+  $("cNote").textContent = note;
+}
+function openCustom(){
+  stopRec(true);
+  Object.assign(draft, { src:null, blob:null, base:null, dur:0, file:"", color: state.active });
+  $("cName").value = ""; $("cName").dataset.auto = "1"; setTime(0); $("cTimer").classList.remove("rec"); $("recLbl").textContent = "RECORD";
+  $("cSample").replaceChildren(...FX.map(f => el("option", { value: f.id }, pretty(f.name) + " — " + f.cat)));
+  renderDraft();
+  const d = $("custom"); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+}
+document.querySelectorAll(".srcbtn").forEach(b => b.addEventListener("click", () => {
+  const src = b.dataset.src;
+  if (src === "upload") { stopRec(true); $("cFile").click(); }
+  else if (src === "record") { rec ? stopRec(false) : startRec(); }
+  else { stopRec(true); draft.src = "sample"; draft.blob = null; draft.base = $("cSample").value || FX[0].id; renderDraft(); autoName(pretty(tileById(draft.base).name) + " (sample)"); }
+}));
+$("cSample").addEventListener("change", e => { draft.base = e.target.value; autoName(pretty(tileById(draft.base).name) + " (sample)"); });
+// Fill the name for the user until they type their own.
+function autoName(name){ const n = $("cName"); if (!n.value || n.dataset.auto === "1") { n.value = name.slice(0, 60); n.dataset.auto = "1"; } }
+$("cName").addEventListener("input", e => { e.target.dataset.auto = "0"; });
+$("cFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 25 * 1024 * 1024) { toast("That file is over 25 MB. Trim it first."); return; }
+  Object.assign(draft, { src:"upload", blob:f, file:f.name, dur:0 });
+  try { audio(); const buf = await ctx.decodeAudioData(await f.arrayBuffer()); draft.dur = buf.duration; setTime(buf.duration); }
+  catch (err) { toast("This browser can't play that file. Try MP3, WAV or M4A."); Object.assign(draft, { src:null, blob:null, file:"" }); }
+  if (draft.blob) autoName(f.name.replace(/\.[^.]+$/, ""));
+  renderDraft();
+});
+async function startRec(){
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Recording isn't available in this browser."); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    const chunks = [], mr = new MediaRecorder(stream), began = performance.now();
+    rec = { mr, stream, discard:false };
+    mr.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); clearInterval(recTimer); $("cTimer").classList.remove("rec"); $("recLbl").textContent = "RECORD"; $("recBox").classList.remove("rec");
+      const discard = rec && rec.discard; rec = null;
+      if (discard || !chunks.length) return;
+      Object.assign(draft, { src:"record", blob:new Blob(chunks, { type: mr.mimeType || "audio/webm" }), dur:(performance.now() - began) / 1000, file:"" });
+      autoName("Recording " + new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }));
+      renderDraft();
+    };
+    mr.start(); $("cTimer").classList.add("rec"); $("recLbl").textContent = "STOP"; $("recBox").classList.add("rec");
+    recTimer = setInterval(() => { const s = (performance.now() - began) / 1000; setTime(s); if (s >= 120) stopRec(false); }, 200);
+  } catch (e) { toast("Microphone blocked. Allow mic access for this page and try again."); }
+}
+function stopRec(discard){ if (!rec) return; rec.discard = discard; try { rec.mr.stop(); } catch (e) {} }
+$("custom").addEventListener("close", () => stopRec(true));
+$("cStamp").addEventListener("click", async () => {
+  if (rec) { toast("Stop the recording first."); return; }
+  if (draft.src === "sample") draft.base = $("cSample").value || draft.base;
+  if (!draft.src || (draft.src !== "sample" && !draft.blob)) { toast("Choose Upload, Record or Sample first."); return; }
+  const name = ($("cName").value.trim() || (draft.src === "sample" ? pretty(tileById(draft.base).name) : "Custom tile")).slice(0, 60);
+  const t = { id: uid("TILE"), name, src: draft.src, base: draft.src === "sample" ? draft.base : null, dur: draft.dur, color: draft.color, file: draft.file };
+  if (draft.blob) { const ok = await putAudio(t.id, draft.blob); if (!ok) toast("This browser won't keep the sound after you close the page. Use Save project to keep it."); }
+  state.custom.unshift(t); selectedTile = t.id; state.active = draft.color; save();
+  $("custom").close();
+  renderAll(); stampTile(t.id, draft.color);
+});
+
+/* ---------- project file ---------- */
+async function blobToData(b){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); }); }
+$("exportBtn").addEventListener("click", async () => {
+  const audioData = {};
+  for (const c of state.custom) { const b = await getAudio(c.id); if (b) audioData[c.id] = await blobToData(b); }
+  const data = JSON.stringify({ format:"STAMP_TILES_BY_HG", ...state, audio: audioData }, null, 2);
+  const a = el("a", { href: URL.createObjectURL(new Blob([data], { type:"application/json" })), download: "stamp-tiles-" + new Date().toISOString().slice(0, 10) + ".json" });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Project saved, including your uploaded and recorded sounds.");
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const raw = JSON.parse(await f.text());
+    if (raw.format !== "STAMP_TILES_BY_HG") throw new Error("not a Stamp Tiles project");
+    stopAll(); state = sanitize(raw);
+    for (const [id, url] of Object.entries(raw.audio || {})) if (state.custom.some(c => c.id === id) && /^data:audio\//.test(url)) await putAudio(id, await (await fetch(url)).blob());
+    selectedBlock = null; selectedTile = state.custom[0]?.id || FX[0].id; save(); renderAll(); toast("Project opened.");
+  } catch (err) { toast("Couldn't open that file: " + err.message + "."); }
+});
+
+/* ---------- controls ---------- */
+$("bpm").addEventListener("change", e => { state.bpm = clamp(Math.round(+e.target.value) || 96, 40, 240); e.target.value = state.bpm; save(); });
+$("steps").addEventListener("change", e => {
+  const n = +e.target.value;
+  const lost = state.blocks.filter(b => b.start >= n).length;
+  if (lost && !confirm(lost + " stamped block" + (lost > 1 ? "s sit" : " sits") + " past step " + n + " and will be removed. Continue?")) { e.target.value = String(state.steps); return; }
+  state.steps = n; state.blocks = state.blocks.filter(b => b.start < n); state.blocks.forEach(b => { b.len = Math.min(b.len, n - b.start); });
+  save(); renderSeq(); renderLanes(); renderTiles();
+});
+$("genBtn").addEventListener("click", generate);
+$("railAdd").addEventListener("click", openCustom);
+$("gridBtn").addEventListener("click", () => { state.grid = !state.grid; save(); renderLanes(); renderFilters(); });
+$("focusBtn").addEventListener("click", () => {
+  const b = state.blocks.find(x => x.id === selectedBlock);
+  if (!b) { toast("Select a block on the timeline first."); return; }
+  const t = tileById(b.tile); cat = isCustom(t) ? "custom" : t.cat; renderCats(); selectTile(b.tile);
+  document.querySelector(".tile.sel")?.scrollIntoView({ block:"nearest", behavior:"smooth" });
+});
+$("copyBtn").addEventListener("click", async () => {
+  const text = tagsText(); $("outText").textContent = text; $("out").classList.add("show");
+  try { await navigator.clipboard.writeText(text); toast("Stamped tags copied."); } catch (e) { toast("Copy blocked here — select the text below instead."); }
+});
+
+renderAll();
+</script>
+</body>
+</html>
